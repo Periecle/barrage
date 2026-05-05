@@ -15,7 +15,6 @@ workspace = true
 barrage-core.workspace = true
 monoio.workspace = true
 local-sync.workspace = true
-hickory-resolver.workspace = true
 httparse.workspace = true
 url.workspace = true
 tracing.workspace = true
