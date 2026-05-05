@@ -1,5 +1,4 @@
-# Нагрузочный инструмент нового поколения — Design Document
-
+# Barrage Design Document
 **Codename:** `barrage`
 **Status:** Pre-implementation design (rev. 2)
 **Author:** Architecture session

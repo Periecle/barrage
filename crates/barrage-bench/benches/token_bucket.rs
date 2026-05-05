@@ -1,7 +1,8 @@
 //! Per design §15.2: target ≤ 30 ns for an immediate `poll_acquire`.
 
 use barrage_core::TokenBucket;
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{criterion_group, criterion_main, Criterion};
+use std::hint::black_box;
 
 fn bench_immediate_acquire(c: &mut Criterion) {
     c.bench_function("token_bucket/poll_acquire/immediate", |b| {

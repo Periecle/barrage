@@ -113,8 +113,8 @@ pub(crate) async fn vuser_loop(shared: Rc<VUserShared>, core_id: u16, vuser_id: 
                 let extra = if span == 0 {
                     0
                 } else {
-                    use rand::Rng;
-                    rng.gen_range(0..=span)
+                    use rand::RngExt;
+                    rng.random_range(0..=span)
                 };
                 let total = min_ms.saturating_add(extra);
                 if total > 0 {

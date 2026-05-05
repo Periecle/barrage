@@ -1,9 +1,10 @@
 //! Per design §15.2: target ≤ 8 ns per `WeightedAlias::sample`.
 
 use barrage_scenario::WeightedAlias;
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{criterion_group, criterion_main, Criterion};
 use rand::SeedableRng;
 use rand_xoshiro::Xoshiro256PlusPlus;
+use std::hint::black_box;
 
 fn bench_sample_small(c: &mut Criterion) {
     c.bench_function("alias/sample/4-buckets", |b| {

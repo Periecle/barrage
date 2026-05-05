@@ -3,7 +3,7 @@
 //! Adapted to integer weights (the design caps weights at 10000 so f64 is
 //! plenty precise).
 
-use rand::Rng;
+use rand::RngExt;
 
 #[derive(Debug, Clone)]
 pub struct WeightedAlias {
@@ -68,10 +68,10 @@ impl WeightedAlias {
         Self { prob, alias, n }
     }
 
-    pub fn sample<R: Rng + ?Sized>(&self, rng: &mut R) -> usize {
+    pub fn sample<R: RngExt + ?Sized>(&self, rng: &mut R) -> usize {
         // No alloc: pick a column then a coin flip in [0, 1).
-        let i = rng.gen_range(0..self.n);
-        let coin: f64 = rng.gen_range(0.0_f64..1.0);
+        let i = rng.random_range(0..self.n);
+        let coin: f64 = rng.random_range(0.0_f64..1.0);
         if coin < self.prob[i] {
             i
         } else {

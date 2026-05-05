@@ -8,7 +8,6 @@
 use crate::h1::H1Connection;
 use barrage_core::Authority;
 use std::collections::{HashMap, VecDeque};
-use std::default;
 use std::time::Duration;
 
 #[derive(Debug, Clone)]
@@ -26,20 +25,10 @@ impl Default for PoolCfg {
     }
 }
 
-#[derive(Debug, Default, Clone, Copy)]
-pub struct PoolStructs {
-    pub opened: u64,
-    pub checkout_hits: u64,
-    pub returned_to_idle: u64,
-    pub dropped_idle_full: u64,
-    pub dropped_not_keepalive: u64,
-}
-
 #[derive(Debug)]
 pub struct ConnPool {
     by_auth: HashMap<Authority, VecDeque<H1Connection>>,
     cfg: PoolCfg,
-    stats: PoolStructs,
 }
 
 impl ConnPool {
@@ -48,7 +37,6 @@ impl ConnPool {
         Self {
             by_auth: HashMap::new(),
             cfg,
-            stats: PoolStructs::default(),
         }
     }
 

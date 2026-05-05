@@ -2,7 +2,8 @@
 
 use barrage_core::Authority;
 use barrage_http::{Method, Request};
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{criterion_group, criterion_main, Criterion};
+use std::hint::black_box;
 
 // Internal codec is a private module of barrage-http; we re-implement the
 // public-facing serialisation path through the request. To avoid pulling
