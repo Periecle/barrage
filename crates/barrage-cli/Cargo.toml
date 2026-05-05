@@ -1,0 +1,39 @@
+[package]
+name = "barrage-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "barrage command-line binary"
+
+[[bin]]
+name = "barrage"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+barrage-core.workspace = true
+barrage-scenario.workspace = true
+barrage-http.workspace = true
+barrage-metrics.workspace = true
+monoio.workspace = true
+clap.workspace = true
+crossbeam-channel.workspace = true
+core_affinity.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+rand.workspace = true
+rand_xoshiro.workspace = true
+
+[dev-dependencies]
+hyper.workspace = true
+hyper-util.workspace = true
+http-body-util.workspace = true
+tokio.workspace = true

@@ -1,0 +1,43 @@
+[package]
+name = "barrage-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "barrage criterion benchmarks (CI gate values)"
+
+[lib]
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+barrage-core.workspace = true
+barrage-scenario.workspace = true
+barrage-metrics.workspace = true
+barrage-http.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+rand.workspace = true
+rand_xoshiro.workspace = true
+hdrhistogram.workspace = true
+
+[[bench]]
+name = "token_bucket"
+harness = false
+
+[[bench]]
+name = "histogram"
+harness = false
+
+[[bench]]
+name = "scenario_alias"
+harness = false
+
+[[bench]]
+name = "h1_codec"
+harness = false

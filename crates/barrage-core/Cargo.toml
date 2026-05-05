@@ -1,0 +1,25 @@
+[package]
+name = "barrage-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "barrage runtime primitives: TokenBucket, WorkerCore, VUser"
+
+[lints]
+workspace = true
+
+[dependencies]
+monoio.workspace = true
+local-sync.workspace = true
+crossbeam-channel.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+url.workspace = true
+tracing.workspace = true
+
+[features]
+default = []
+iouring = ["monoio/iouring"]

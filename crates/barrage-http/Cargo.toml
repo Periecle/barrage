@@ -1,0 +1,32 @@
+[package]
+name = "barrage-http"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "barrage HTTP/1.1 client, per-core ConnPool, async DNS"
+
+[lints]
+workspace = true
+
+[dependencies]
+barrage-core.workspace = true
+monoio.workspace = true
+local-sync.workspace = true
+hickory-resolver.workspace = true
+httparse.workspace = true
+url.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+hyper.workspace = true
+hyper-util.workspace = true
+http-body-util.workspace = true
+tokio.workspace = true
+
+[features]
+default = []
+iouring = ["monoio/iouring"]

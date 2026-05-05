@@ -1,0 +1,130 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/barrage-core",
+    "crates/barrage-scenario",
+    "crates/barrage-http",
+    "crates/barrage-metrics",
+    "crates/barrage-cli",
+    "crates/barrage-bench",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+authors = ["barrage contributors"]
+publish = false
+repository = "https://example.com/barrage"
+description = "barrage — next-generation HTTP load generator"
+
+[workspace.dependencies]
+# Internal crates (path deps; resolved through workspace)
+barrage-core = { path = "crates/barrage-core" }
+barrage-scenario = { path = "crates/barrage-scenario" }
+barrage-http = { path = "crates/barrage-http" }
+barrage-metrics = { path = "crates/barrage-metrics" }
+
+# Runtime (legacy driver default for cross-platform dev; iouring opt-in on Linux)
+monoio = { version = "0.2", default-features = false, features = ["macros", "iouring"] }
+local-sync = "0.1"
+crossbeam-channel = "0.5"
+core_affinity = "0.8"
+
+# Networking / parsing
+hickory-resolver = { version = "0.24", default-features = false, features = ["system-config", "tokio-runtime"] }
+httparse = "1.9"
+url = "2"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_yaml = "0.9"
+serde_json = "1"
+humantime = "2.1"
+humantime-serde = "1.1"
+
+# Metrics
+hdrhistogram = { version = "7", features = ["serialization"] }
+zstd = "0.13"
+base64 = "0.22"
+
+# RNG
+rand = "0.8"
+rand_xoshiro = "0.6"
+
+# CLI / logging
+clap = { version = "4", features = ["derive", "env"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+# Errors
+thiserror = "1"
+anyhow = "1"
+
+# Misc
+uuid = { version = "1", features = ["v4"] }
+
+# Dev/bench
+criterion = { version = "0.5", features = ["html_reports"] }
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["server-auto", "tokio"] }
+http-body-util = "0.1"
+tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "net", "time"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unreachable_pub = "warn"
+missing_debug_implementations = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Pedantic exceptions (style preferences; not bugs)
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+return_self_not_must_use = "allow"
+similar_names = "allow"
+too_many_lines = "allow"
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_possible_wrap = "allow"
+cast_lossless = "allow"
+doc_markdown = "allow"
+no_effect_underscore_binding = "allow"
+needless_continue = "allow"
+needless_pass_by_value = "allow"
+unnecessary_wraps = "allow"
+items_after_statements = "allow"
+single_match_else = "allow"
+match_wildcard_for_single_variants = "allow"
+manual_let_else = "allow"
+unreadable_literal = "allow"
+match_same_arms = "allow"
+float_cmp = "allow"
+while_let_loop = "allow"
+too_many_arguments = "allow"
+incompatible_msrv = "allow"
+
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = "full"
+# debug = "line-tables-only"
+# strip = "debuginfo"
+
+[profile.bench]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = "line-tables-only"
+
+[profile.dev]
+opt-level = 0
+debug = true

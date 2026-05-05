@@ -1,0 +1,15 @@
+schema_version: 1
+name: extreme-benchmark
+target: "http://127.0.0.1:8080"
+load:
+  warmup_s: 2
+  arrival_mode: closed
+  workers: 4
+  vusers: 20
+  stages:
+    - { name: steady, duration: "10s" }
+scenarios:
+  - { name: test, weight: 1, method: GET, path: "/" }
+output:
+  summary: true
+
