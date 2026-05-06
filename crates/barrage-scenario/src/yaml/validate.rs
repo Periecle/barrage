@@ -520,6 +520,15 @@ mod tests {
     }
 
     #[test]
+    fn plumbs_scenario_weight() {
+        let mut c = minimal_cfg();
+        c.scenarios[0].weight = 42;
+        let plan = validate(c).unwrap();
+        let ScenarioSource::Yaml(yaml) = &plan.source;
+        assert_eq!(yaml.scenarios[0].weight, 42);
+    }
+
+    #[test]
     fn rejects_ramp_with_rps_and_from_to() {
         let mut c = minimal_cfg();
         c.load.stages[0].rps = Some(10.0);
