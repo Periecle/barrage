@@ -297,6 +297,7 @@ fn parse_scenario(i: usize, s: &YamlScenarioRaw) -> Result<YamlScenario, Barrage
 
     Ok(YamlScenario {
         name: s.name.clone(),
+        weight: s.weight,
         method,
         path: s.path.clone(),
         headers: s
@@ -516,6 +517,15 @@ mod tests {
         c.load.stages[0].duration = "1h30m".into();
         let plan = validate(c).unwrap();
         assert_eq!(plan.load.stages[0].duration, Duration::from_secs(5400));
+    }
+
+    #[test]
+    fn plumbs_scenario_weight() {
+        let mut c = minimal_cfg();
+        c.scenarios[0].weight = 42;
+        let plan = validate(c).unwrap();
+        let ScenarioSource::Yaml(yaml) = &plan.source;
+        assert_eq!(yaml.scenarios[0].weight, 42);
     }
 
     #[test]

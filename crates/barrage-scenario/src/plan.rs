@@ -121,6 +121,7 @@ impl HttpMethod {
 #[derive(Debug)]
 pub struct YamlScenario {
     pub name: String,
+    pub weight: u32,
     pub method: HttpMethod,
     pub path: String,
     pub headers: Vec<(String, String)>,

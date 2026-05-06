@@ -305,17 +305,18 @@ fn phase_starting_rps(phase: &Phase) -> f64 {
 
 fn scenario_metas(plan: &Arc<ScenarioPlan>) -> Vec<ScenarioMeta> {
     let ScenarioSource::Yaml(yaml) = &plan.source;
-    let total_weight: u32 = (0..yaml.scenarios.len())
-        .map(|_| 1_u32) // weight is encoded in alias; for display we show equal weight unless we plumb it. MVP shows raw count.
-        .sum();
-    let _ = total_weight;
+    let total_weight: u32 = yaml.scenarios.iter().map(|s| s.weight).sum();
     yaml.scenarios
         .iter()
         .enumerate()
         .map(|(i, s)| ScenarioMeta {
             idx: u16::try_from(i).unwrap_or(u16::MAX),
             name: s.name.clone(),
-            weight_pct: 0, // weight % requires the original raw weights; MVP omits.
+            weight_pct: if total_weight > 0 {
+                (s.weight * 100) / total_weight
+            } else {
+                0
+            },
             checks: s
                 .checks
                 .iter()
