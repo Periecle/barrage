@@ -19,6 +19,8 @@ httparse.workspace = true
 url.workspace = true
 tracing.workspace = true
 thiserror.workspace = true
+hpack.workspace = true
+barrage-scenario = { path = "../barrage-scenario" }
 
 [dev-dependencies]
 hyper.workspace = true

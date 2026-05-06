@@ -1,14 +1,14 @@
 //! Orchestrator: top-level driver of the test run.
 
-use crate::runtime::{run_worker, WorkerCfg, WorkerControl};
-use barrage_core::{rate_at, BarrageError, Phase, PhaseKind, ShutdownToken};
-use barrage_metrics::{
-    aggregator::merge, build_json_report, CheckMeta, CoreSnapshot, JsonReport, ReportInputs,
-    ScenarioMeta, TerminalReporter,
-};
+use crate::runtime::{WorkerCfg, WorkerControl, run_worker};
+use barrage_core::{BarrageError, Phase, PhaseKind, ShutdownToken, rate_at};
 use barrage_http::PoolCfg;
+use barrage_metrics::{
+    CheckMeta, CoreSnapshot, JsonReport, ReportInputs, ScenarioMeta, TerminalReporter,
+    aggregator::merge, build_json_report,
+};
 use barrage_scenario::{ArrivalMode, ScenarioPlan, ScenarioSource, VUserCount, WorkerCount};
-use crossbeam_channel::{bounded, unbounded, Sender};
+use crossbeam_channel::{Sender, bounded, unbounded};
 use std::collections::HashMap;
 use std::io::Write as _;
 use std::path::PathBuf;
@@ -76,7 +76,7 @@ pub(crate) fn run(opts: RunOptions) -> Result<RunOutcome, BarrageError> {
 
     let pool_cfg = PoolCfg {
         max_idle_per_authority: per_core_vusers as usize + 4, // headroom
-        idle_timeout: Duration::from_secs(60),
+        idle_timeout: Duration::from_mins(1),
     };
 
     // Channels.
@@ -166,7 +166,7 @@ pub(crate) fn run(opts: RunOptions) -> Result<RunOutcome, BarrageError> {
             }
 
             let elapsed_total_s = test_start.elapsed().as_secs();
-            if last_printed_s.map_or(true, |s| elapsed_total_s > s) {
+            if last_printed_s.is_none_or(|s| elapsed_total_s > s) {
                 last_printed_s = Some(elapsed_total_s);
                 let snaps_vec: Vec<CoreSnapshot> = latest_per_core.values().cloned().collect();
                 let agg = merge(&snaps_vec);

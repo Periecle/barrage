@@ -241,9 +241,11 @@ mod tests {
                 assert!(keep_alive);
                 assert!(matches!(body_layout, BodyLayout::ContentLength(2)));
                 assert_eq!(&raw[body_offset..], b"OK");
-                assert!(headers
-                    .iter()
-                    .any(|(n, _)| n.eq_ignore_ascii_case("content-length")));
+                assert!(
+                    headers
+                        .iter()
+                        .any(|(n, _)| n.eq_ignore_ascii_case("content-length"))
+                );
             }
             HeadersParse::Partial => panic!("expected complete"),
         }

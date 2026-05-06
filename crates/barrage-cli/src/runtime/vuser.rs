@@ -107,19 +107,19 @@ pub(crate) async fn vuser_loop(shared: Rc<VUserShared>, core_id: u16, vuser_id: 
         }
 
         // Closed-mode think time.
-        if matches!(arrival_mode, ArrivalMode::Closed) {
-            if let Some((min_ms, max_ms)) = scenario.think_time_ms {
-                let span = max_ms.saturating_sub(min_ms);
-                let extra = if span == 0 {
-                    0
-                } else {
-                    use rand::RngExt;
-                    rng.random_range(0..=span)
-                };
-                let total = min_ms.saturating_add(extra);
-                if total > 0 {
-                    monoio::time::sleep(Duration::from_millis(u64::from(total))).await;
-                }
+        if matches!(arrival_mode, ArrivalMode::Closed)
+            && let Some((min_ms, max_ms)) = scenario.think_time_ms
+        {
+            let span = max_ms.saturating_sub(min_ms);
+            let extra = if span == 0 {
+                0
+            } else {
+                use rand::RngExt;
+                rng.random_range(0..=span)
+            };
+            let total = min_ms.saturating_add(extra);
+            if total > 0 {
+                monoio::time::sleep(Duration::from_millis(u64::from(total))).await;
             }
         }
     }
