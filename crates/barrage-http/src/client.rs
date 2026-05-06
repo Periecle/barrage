@@ -1,11 +1,13 @@
-//! HTTP client tying together pool, DNS, and H1 connections.
+//! HTTP client tying together pool, DNS, and HTTP connections.
 
 use crate::dns::Resolver;
-use crate::h1::conn::ConnError;
 use crate::h1::H1Connection;
-use crate::pool::{ConnPool, PoolCfg};
+use crate::h1::conn::ConnError;
+use crate::h2::H2Connection;
+use crate::pool::{ConnPool, Connection, PoolCfg};
 use crate::request::{Request, Response};
 use barrage_core::{Authority, BarrageError, ErrorCategory};
+use barrage_scenario::plan::HttpVersion;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -67,9 +69,10 @@ impl Client {
     /// Execute a request. Errors are categorized per the design's taxonomy
     /// (§11) so the caller can record per-category counters.
     pub async fn execute(&self, req: &Request) -> Result<Response, ExecuteError> {
-        // Try to take an idle connection.
         let auth = req.authority.clone();
+
         let from_pool = self.pool.borrow_mut().checkout(&auth);
+
         let mut conn = match from_pool {
             Some(c) => c,
             None => {
@@ -77,17 +80,38 @@ impl Client {
                     category: ErrorCategory::Dns,
                     source: e,
                 })?;
-                H1Connection::connect(addr, req.timeout)
-                    .await
-                    .map_err(|e| ExecuteError {
-                        category: ErrorCategory::Connect,
-                        source: e,
-                    })?
+
+                match req.http_version {
+                    HttpVersion::Http1_1 => {
+                        let c = H1Connection::connect(addr, req.timeout)
+                            .await
+                            .map_err(|e| ExecuteError {
+                                category: ErrorCategory::Connect,
+                                source: e,
+                            })?;
+                        Connection::H1(c)
+                    }
+                    HttpVersion::Http2 | HttpVersion::Auto => {
+                        // For auto, assuming H2 for MVP since we don't have ALPN negotiation yet
+                        let c = H2Connection::connect(addr, req.timeout)
+                            .await
+                            .map_err(|e| ExecuteError {
+                                category: ErrorCategory::Connect,
+                                source: e,
+                            })?;
+                        Connection::H2(c)
+                    }
+                }
             }
         };
 
         // Send. If it fails, drop the connection (don't return to pool).
-        let res = match conn.send(req).await {
+        let res = match &mut conn {
+            Connection::H1(c) => c.send(req).await,
+            Connection::H2(c) => c.send(req).await,
+        };
+
+        let res = match res {
             Ok(r) => r,
             Err(ConnError { category, source }) => {
                 // Connection is in unknown state; let it close.
@@ -95,6 +119,7 @@ impl Client {
                 return Err(ExecuteError { category, source });
             }
         };
+
         // Return to pool if reusable.
         self.pool.borrow_mut().release(auth, conn);
         Ok(res)

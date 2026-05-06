@@ -1,6 +1,7 @@
 //! Request and response types.
 
 use barrage_core::Authority;
+use barrage_scenario::plan::HttpVersion;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,6 +41,7 @@ pub struct Request {
     pub headers: Vec<(String, String)>,
     pub body: Option<Vec<u8>>,
     pub timeout: Duration,
+    pub http_version: HttpVersion,
 }
 
 impl Request {
@@ -52,6 +54,7 @@ impl Request {
             headers: Vec::new(),
             body: None,
             timeout: Duration::from_secs(30),
+            http_version: HttpVersion::Http1_1, // Defaulting to 1.1 for backwards compat. Update where necessary.
         }
     }
 
@@ -70,6 +73,12 @@ impl Request {
     #[must_use]
     pub fn timeout(mut self, t: Duration) -> Self {
         self.timeout = t;
+        self
+    }
+
+    #[must_use]
+    pub fn http_version(mut self, v: HttpVersion) -> Self {
+        self.http_version = v;
         self
     }
 }

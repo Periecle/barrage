@@ -2,7 +2,7 @@
 
 use barrage_core::Authority;
 use barrage_http::{Method, Request};
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use std::hint::black_box;
 
 // Internal codec is a private module of barrage-http; we re-implement the
