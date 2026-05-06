@@ -6,11 +6,17 @@ use std::io::Write as _;
 
 /// Serialize `req` into `into`. Caller passes a cleared buffer.
 pub fn serialize_request(req: &Request, into: &mut Vec<u8>) -> Result<(), BarrageError> {
-    let host_header = format!("{}:{}", req.authority.host, req.authority.port);
     write!(into, "{} {} HTTP/1.1\r\n", req.method.as_str(), req.path)
         .map_err(|e| BarrageError::Runtime(format!("serialize: {e}")))?;
-    write!(into, "Host: {host_header}\r\n")
-        .map_err(|e| BarrageError::Runtime(format!("serialize: {e}")))?;
+    // Bolt Optimization: Eliminate format!() allocation for the host header.
+    // By writing the host and port directly into the pre-allocated buffer, we save a
+    // heap allocation and the corresponding cache invalidation per request in the hot loop.
+    write!(
+        into,
+        "Host: {}:{}\r\n",
+        req.authority.host, req.authority.port
+    )
+    .map_err(|e| BarrageError::Runtime(format!("serialize: {e}")))?;
 
     let mut has_connection = false;
     let mut has_content_length = false;
@@ -180,14 +186,9 @@ pub fn build_response(
     body: Vec<u8>,
     keep_alive: bool,
 ) -> Response {
-    let headers_lower: Vec<(String, String)> = headers
-        .iter()
-        .map(|(n, v)| (n.to_ascii_lowercase(), v.clone()))
-        .collect();
     Response {
         status,
         headers,
-        headers_lower,
         body,
         keep_alive,
     }
