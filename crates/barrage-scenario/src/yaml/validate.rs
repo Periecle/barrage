@@ -297,6 +297,7 @@ fn parse_scenario(i: usize, s: &YamlScenarioRaw) -> Result<YamlScenario, Barrage
 
     Ok(YamlScenario {
         name: s.name.clone(),
+        weight: s.weight,
         method,
         path: s.path.clone(),
         headers: s
