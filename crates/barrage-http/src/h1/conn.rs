@@ -1,7 +1,7 @@
 //! HTTP/1.1 connection over Monoio's owned-buffer `TcpStream`.
 
 use crate::h1::codec::{
-    build_response, parse_chunk_header, parse_headers, BodyLayout, ChunkParse, HeadersParse,
+    BodyLayout, ChunkParse, HeadersParse, build_response, parse_chunk_header, parse_headers,
 };
 use crate::request::{Request, Response};
 use barrage_core::BarrageError;
@@ -33,7 +33,7 @@ impl H1Connection {
                 return Err(BarrageError::Io(std::io::Error::new(
                     std::io::ErrorKind::TimedOut,
                     "tcp connect timeout",
-                )))
+                )));
             }
         };
         // Disable Nagle for latency on small requests.
