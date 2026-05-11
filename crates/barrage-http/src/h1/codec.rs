@@ -180,14 +180,9 @@ pub fn build_response(
     body: Vec<u8>,
     keep_alive: bool,
 ) -> Response {
-    let headers_lower: Vec<(String, String)> = headers
-        .iter()
-        .map(|(n, v)| (n.to_ascii_lowercase(), v.clone()))
-        .collect();
     Response {
         status,
         headers,
-        headers_lower,
         body,
         keep_alive,
     }
