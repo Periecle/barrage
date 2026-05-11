@@ -413,6 +413,7 @@ fn yaml_value_to_check(v: &serde_yaml::Value) -> Result<CheckValue, BarrageError
 #[cfg(test)]
 mod tests {
     use super::{validate, ArrivalMode};
+    use crate::plan::ScenarioSource;
     use crate::yaml::schema::{
         AutoOrU32, YamlConfig, YamlDefaults, YamlLoad, YamlOutput, YamlScenario, YamlStage,
     };
@@ -516,7 +517,7 @@ mod tests {
         let mut c = minimal_cfg();
         c.load.stages[0].duration = "1h30m".into();
         let plan = validate(c).unwrap();
-        assert_eq!(plan.load.stages[0].duration, Duration::from_secs(5400));
+        assert_eq!(plan.load.stages[0].duration, Duration::from_mins(90));
     }
 
     #[test]
