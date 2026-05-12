@@ -119,11 +119,13 @@ pub fn parse_headers(buf: &[u8], request_method: Method) -> Result<HeadersParse,
                 if name.eq_ignore_ascii_case("content-length") {
                     content_length = value.trim().parse::<u64>().ok();
                 } else if name.eq_ignore_ascii_case("transfer-encoding") {
-                    if value.to_ascii_lowercase().contains("chunked") {
+                    // Bolt: Removed eager lowercase allocation on hot path
+                    if value.as_bytes().windows(7).any(|w| w.eq_ignore_ascii_case(b"chunked")) {
                         chunked = true;
                     }
                 } else if name.eq_ignore_ascii_case("connection")
-                    && value.to_ascii_lowercase().contains("close")
+                    // Bolt: Removed eager lowercase allocation on hot path
+                    && value.as_bytes().windows(5).any(|w| w.eq_ignore_ascii_case(b"close"))
                 {
                     connection_close = true;
                 }
@@ -180,14 +182,11 @@ pub fn build_response(
     body: Vec<u8>,
     keep_alive: bool,
 ) -> Response {
-    let headers_lower: Vec<(String, String)> = headers
-        .iter()
-        .map(|(n, v)| (n.to_ascii_lowercase(), v.clone()))
-        .collect();
+    // Bolt: Eliminated O(N) allocations for headers_lower, we just search
+    // the original string vector when evaluating checks.
     Response {
         status,
         headers,
-        headers_lower,
         body,
         keep_alive,
     }

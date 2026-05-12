@@ -412,6 +412,7 @@ fn yaml_value_to_check(v: &serde_yaml::Value) -> Result<CheckValue, BarrageError
 
 #[cfg(test)]
 mod tests {
+use crate::ScenarioSource;
     use super::{validate, ArrivalMode};
     use crate::yaml::schema::{
         AutoOrU32, YamlConfig, YamlDefaults, YamlLoad, YamlOutput, YamlScenario, YamlStage,
