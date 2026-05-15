@@ -180,14 +180,9 @@ pub fn build_response(
     body: Vec<u8>,
     keep_alive: bool,
 ) -> Response {
-    let headers_lower: Vec<(String, String)> = headers
-        .iter()
-        .map(|(n, v)| (n.to_ascii_lowercase(), v.clone()))
-        .collect();
     Response {
         status,
         headers,
-        headers_lower,
         body,
         keep_alive,
     }
@@ -241,9 +236,11 @@ mod tests {
                 assert!(keep_alive);
                 assert!(matches!(body_layout, BodyLayout::ContentLength(2)));
                 assert_eq!(&raw[body_offset..], b"OK");
-                assert!(headers
-                    .iter()
-                    .any(|(n, _)| n.eq_ignore_ascii_case("content-length")));
+                assert!(
+                    headers
+                        .iter()
+                        .any(|(n, _)| n.eq_ignore_ascii_case("content-length"))
+                );
             }
             HeadersParse::Partial => panic!("expected complete"),
         }
