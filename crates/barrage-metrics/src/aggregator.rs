@@ -1,7 +1,7 @@
 //! Lossless cross-core aggregation. Histograms merge via `Histogram::add`;
 //! counters are summed.
 
-use crate::histogram::{new_histogram, CoreSnapshot, PhaseScenarioKey};
+use crate::histogram::{CoreSnapshot, PhaseScenarioKey, new_histogram};
 use barrage_core::ErrorCategory;
 use hdrhistogram::Histogram;
 use std::collections::HashMap;

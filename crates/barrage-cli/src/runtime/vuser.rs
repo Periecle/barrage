@@ -159,7 +159,7 @@ fn evaluate_checks(
     let input = CheckInput {
         status: resp.status,
         latency_ms,
-        headers_lower: &resp.headers_lower,
+        headers: &resp.headers,
     };
     for check in &scenario.checks {
         let outcome = check.evaluate(&input);
