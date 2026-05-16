@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn refill_progresses_with_time() {
         let mut b = TokenBucket::new(1000.0, 0.001, 0); // burst floored to 1
-                                                        // Burst = 1 token, drain it.
+        // Burst = 1 token, drain it.
         assert_eq!(b.poll_acquire(0).0, PollAction::Now);
         // 2 ms later, expect ~2 tokens-worth of refill (capped at 1 by max).
         // Wait — max_tokens = max(1, rps * burst) = max(1, 1.0) = 1.

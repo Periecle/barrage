@@ -1,8 +1,8 @@
 //! HTTP client tying together pool, DNS, and H1 connections.
 
 use crate::dns::Resolver;
-use crate::h1::conn::ConnError;
 use crate::h1::H1Connection;
+use crate::h1::conn::ConnError;
 use crate::pool::{ConnPool, PoolCfg};
 use crate::request::{Request, Response};
 use barrage_core::{Authority, BarrageError, ErrorCategory};

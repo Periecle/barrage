@@ -1,7 +1,7 @@
 //! Per design §15.2: target ≤ 8 ns per `WeightedAlias::sample`.
 
 use barrage_scenario::WeightedAlias;
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use rand::SeedableRng;
 use rand_xoshiro::Xoshiro256PlusPlus;
 use std::hint::black_box;
