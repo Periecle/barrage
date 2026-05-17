@@ -1,7 +1,7 @@
 //! Per design §15.2: target ≤ 30 ns for `record_correct`.
 
 use barrage_metrics::CoreMetrics;
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use std::hint::black_box;
 
 fn bench_record_correct(c: &mut Criterion) {
