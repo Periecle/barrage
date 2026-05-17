@@ -108,6 +108,7 @@ pub(crate) async fn vuser_loop(shared: Rc<VUserShared>, core_id: u16, vuser_id: 
 
         // Closed-mode think time.
         if matches!(arrival_mode, ArrivalMode::Closed) {
+            #[allow(clippy::collapsible_if)]
             if let Some((min_ms, max_ms)) = scenario.think_time_ms {
                 let span = max_ms.saturating_sub(min_ms);
                 let extra = if span == 0 {
@@ -159,7 +160,7 @@ fn evaluate_checks(
     let input = CheckInput {
         status: resp.status,
         latency_ms,
-        headers_lower: &resp.headers_lower,
+        headers: &resp.headers,
     };
     for check in &scenario.checks {
         let outcome = check.evaluate(&input);
