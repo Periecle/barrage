@@ -4,7 +4,7 @@
 //! break consumers.
 
 use crate::aggregator::AggregateSnapshot;
-use crate::encoding::{encode, ENCODING_TAG};
+use crate::encoding::{ENCODING_TAG, encode};
 use crate::histogram::new_histogram;
 use barrage_core::ErrorCategory;
 use serde::Serialize;
