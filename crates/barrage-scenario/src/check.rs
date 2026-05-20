@@ -57,7 +57,7 @@ pub enum CheckOutcome {
 pub struct CheckInput<'a> {
     pub status: u16,
     pub latency_ms: u32,
-    pub headers_lower: &'a [(String, String)],
+    pub headers: &'a [(String, String)],
 }
 
 impl Check {
@@ -74,9 +74,11 @@ impl Check {
             },
             CheckKind::Header { name_lower } => {
                 let actual = input
-                    .headers_lower
+                    .headers
                     .iter()
-                    .find(|(n, _)| n == name_lower)
+                    .find(|(n, _)| {
+                        n.len() == name_lower.len() && n.eq_ignore_ascii_case(name_lower)
+                    })
                     .map(|(_, v)| v.as_str());
                 match (&self.value, actual) {
                     (CheckValue::Str(want), Some(got)) => cmp_str(got, self.op, want),
@@ -126,7 +128,7 @@ mod tests {
         CheckInput {
             status,
             latency_ms,
-            headers_lower: headers,
+            headers,
         }
     }
 

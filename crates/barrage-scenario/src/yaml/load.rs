@@ -1,7 +1,7 @@
 //! Top-level YAML loader: parse → interpolate → validate → `ScenarioPlan`.
 
 use crate::plan::ScenarioPlan;
-use crate::yaml::interp::{interp, EnvSource, OsEnv};
+use crate::yaml::interp::{EnvSource, OsEnv, interp};
 use crate::yaml::schema::YamlConfig;
 use crate::yaml::validate::validate;
 use barrage_core::BarrageError;
