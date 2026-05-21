@@ -5,7 +5,7 @@ mod runtime;
 mod signal;
 
 use barrage_core::ShutdownToken;
-use barrage_scenario::{load_yaml, ScenarioPlan};
+use barrage_scenario::{ScenarioPlan, load_yaml};
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 use std::process::ExitCode;

@@ -10,7 +10,7 @@
 //! - Control task (one per worker): drains the control channel, sets local
 //!   shutdown on `Stop`/`Drain`, waits a 1 s drain window before returning
 
-use crate::runtime::vuser::{vuser_loop, VUserShared};
+use crate::runtime::vuser::{VUserShared, vuser_loop};
 use barrage_core::{ShutdownToken, TokenBucket};
 use barrage_http::{Client, PoolCfg};
 use barrage_metrics::{CoreMetrics, CoreSnapshot};
@@ -211,4 +211,3 @@ async fn snapshot_task(
         }
     }
 }
-

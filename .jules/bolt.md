@@ -1,0 +1,3 @@
+## 2025-05-18 - Eager Header Allocation in HTTP Client
+**Learning:** Found a major performance bottleneck where the HTTP client (`barrage-http/src/h1/codec.rs`) was eagerly allocating and cloning all headers into a separate `headers_lower` vector for every single parsed response, just to support lazy case-insensitive lookups. This caused unnecessary heap allocations (O(N) per response) in a hot path.
+**Action:** Replaced eager allocation with lazy, on-the-fly evaluation using `.iter().find(|(n, _)| n.len() == target_len && n.eq_ignore_ascii_case(name))`. Next time, avoid mirroring collections strictly for case transformation unless it is proven that the cost of repeated searches outweighs the allocation cost.

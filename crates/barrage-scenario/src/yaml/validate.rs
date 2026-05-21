@@ -41,7 +41,7 @@ pub fn validate(cfg: YamlConfig) -> Result<ScenarioPlan, BarrageError> {
         other => {
             return Err(BarrageError::Config(format!(
                 "unknown arrival_mode `{other}` (expected constant | closed)"
-            )))
+            )));
         }
     };
 
@@ -68,7 +68,7 @@ pub fn validate(cfg: YamlConfig) -> Result<ScenarioPlan, BarrageError> {
                 return Err(BarrageError::Config(format!(
                     "stage {i} `{}`: closed arrival_mode forbids rps / from_rps / to_rps",
                     s.name
-                )))
+                )));
             }
             (ArrivalMode::Closed, None, None, None) => StageKind::Constant { rps: 0.0 },
             (ArrivalMode::Constant, Some(rps), None, None) => {
@@ -97,7 +97,7 @@ pub fn validate(cfg: YamlConfig) -> Result<ScenarioPlan, BarrageError> {
                 return Err(BarrageError::Config(format!(
                     "stage `{}`: under arrival_mode=constant, set either `rps` or both `from_rps`+`to_rps`",
                     s.name
-                )))
+                )));
             }
         };
         stages.push(Stage {
@@ -201,7 +201,7 @@ fn parse_defaults(http: &crate::yaml::schema::YamlHttp) -> Result<HttpDefaults, 
         other => {
             return Err(BarrageError::Config(format!(
                 "defaults.http.version `{other}` unsupported (expected 1.1 | 2 | auto)"
-            )))
+            )));
         }
     };
     Ok(HttpDefaults {
@@ -273,7 +273,7 @@ fn parse_scenario(i: usize, s: &YamlScenarioRaw) -> Result<YamlScenario, Barrage
             other => {
                 return Err(BarrageError::Config(format!(
                     "body kind `{other}` unsupported (use `inline` or `file`)"
-                )))
+                )));
             }
         },
     };
@@ -329,7 +329,7 @@ fn parse_check(j: usize, c: &YamlCheck) -> Result<Check, BarrageError> {
         other => {
             return Err(BarrageError::Config(format!(
                 "check {j}: unknown kind `{other}`"
-            )))
+            )));
         }
     };
     let label = match &kind {
@@ -412,7 +412,8 @@ fn yaml_value_to_check(v: &serde_yaml::Value) -> Result<CheckValue, BarrageError
 
 #[cfg(test)]
 mod tests {
-    use super::{validate, ArrivalMode};
+    use super::{ArrivalMode, validate};
+    use crate::ScenarioSource;
     use crate::yaml::schema::{
         AutoOrU32, YamlConfig, YamlDefaults, YamlLoad, YamlOutput, YamlScenario, YamlStage,
     };
