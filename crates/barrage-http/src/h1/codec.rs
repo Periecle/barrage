@@ -119,11 +119,20 @@ pub fn parse_headers(buf: &[u8], request_method: Method) -> Result<HeadersParse,
                 if name.eq_ignore_ascii_case("content-length") {
                     content_length = value.trim().parse::<u64>().ok();
                 } else if name.eq_ignore_ascii_case("transfer-encoding") {
-                    if value.to_ascii_lowercase().contains("chunked") {
+                    // Bolt: Allocation-free search. Avoids allocating a String for to_ascii_lowercase().
+                    if value
+                        .as_bytes()
+                        .windows(7)
+                        .any(|w| w.eq_ignore_ascii_case(b"chunked"))
+                    {
                         chunked = true;
                     }
                 } else if name.eq_ignore_ascii_case("connection")
-                    && value.to_ascii_lowercase().contains("close")
+                    // Bolt: Allocation-free search. Avoids allocating a String for to_ascii_lowercase().
+                    && value
+                        .as_bytes()
+                        .windows(5)
+                        .any(|w| w.eq_ignore_ascii_case(b"close"))
                 {
                     connection_close = true;
                 }
@@ -180,14 +189,9 @@ pub fn build_response(
     body: Vec<u8>,
     keep_alive: bool,
 ) -> Response {
-    let headers_lower: Vec<(String, String)> = headers
-        .iter()
-        .map(|(n, v)| (n.to_ascii_lowercase(), v.clone()))
-        .collect();
     Response {
         status,
         headers,
-        headers_lower,
         body,
         keep_alive,
     }
@@ -241,9 +245,11 @@ mod tests {
                 assert!(keep_alive);
                 assert!(matches!(body_layout, BodyLayout::ContentLength(2)));
                 assert_eq!(&raw[body_offset..], b"OK");
-                assert!(headers
-                    .iter()
-                    .any(|(n, _)| n.eq_ignore_ascii_case("content-length")));
+                assert!(
+                    headers
+                        .iter()
+                        .any(|(n, _)| n.eq_ignore_ascii_case("content-length"))
+                );
             }
             HeadersParse::Partial => panic!("expected complete"),
         }

@@ -1,0 +1,3 @@
+## 2024-05-18 - Eliminating Eager Header Allocations
+**Learning:** In a thread-per-core load generator (`monoio`), blindly cloning strings and low-casing every incoming HTTP header into a new `Vec<(String, String)>` collection destroys performance. The allocator becomes the bottleneck.
+**Action:** Always favor lazy, allocation-free slice processing for parsed text protocols. Instead of `to_ascii_lowercase().contains("...")`, use byte-window checks: `value.as_bytes().windows(len).any(|w| w.eq_ignore_ascii_case(b"target"))`. Store `headers` exact as parsed, and only query them on demand by comparing `n.len() == name.len()` combined with `eq_ignore_ascii_case`.
