@@ -50,14 +50,13 @@ pub enum CheckOutcome {
 
 /// Inputs visible to a check evaluator.
 ///
-/// Headers are passed as a slice of `(name_lower, value)` so the caller can
-/// build them once per response and reuse for all checks. Multiple values for
-/// the same header name are joined with `, ` upstream (HTTP/1.1 §4.2).
+/// Headers are passed as a slice of `(name, value)`.
+/// Multiple values for the same header name are joined with `, ` upstream (HTTP/1.1 §4.2).
 #[derive(Debug)]
 pub struct CheckInput<'a> {
     pub status: u16,
     pub latency_ms: u32,
-    pub headers_lower: &'a [(String, String)],
+    pub headers: &'a [(String, String)],
 }
 
 impl Check {
@@ -74,9 +73,11 @@ impl Check {
             },
             CheckKind::Header { name_lower } => {
                 let actual = input
-                    .headers_lower
+                    .headers
                     .iter()
-                    .find(|(n, _)| n == name_lower)
+                    .find(|(n, _)| {
+                        n.len() == name_lower.len() && n.eq_ignore_ascii_case(name_lower)
+                    })
                     .map(|(_, v)| v.as_str());
                 match (&self.value, actual) {
                     (CheckValue::Str(want), Some(got)) => cmp_str(got, self.op, want),
@@ -126,7 +127,7 @@ mod tests {
         CheckInput {
             status,
             latency_ms,
-            headers_lower: headers,
+            headers,
         }
     }
 

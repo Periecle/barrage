@@ -78,8 +78,7 @@ impl Request {
 pub struct Response {
     pub status: u16,
     pub headers: Vec<(String, String)>,
-    /// Lower-cased view of headers, populated lazily for check evaluation.
-    pub headers_lower: Vec<(String, String)>,
+    // Bolt: Removed eagerly-allocated `headers_lower` field. Evaluation is now lazy, avoiding heap allocations in hot paths.
     pub body: Vec<u8>,
     /// Whether the connection can be reused (`Connection: keep-alive` and not
     /// HTTP/1.0 close).
@@ -89,10 +88,10 @@ pub struct Response {
 impl Response {
     #[must_use]
     pub fn header(&self, name: &str) -> Option<&str> {
-        let lower = name.to_ascii_lowercase();
-        self.headers_lower
+        // Bolt: Allocation-free header search to avoid cloning strings to lowercase.
+        self.headers
             .iter()
-            .find(|(n, _)| n == &lower)
+            .find(|(n, _)| n.len() == name.len() && n.eq_ignore_ascii_case(name))
             .map(|(_, v)| v.as_str())
     }
 }
