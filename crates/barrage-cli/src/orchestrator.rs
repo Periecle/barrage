@@ -1,14 +1,14 @@
 //! Orchestrator: top-level driver of the test run.
 
-use crate::runtime::{run_worker, WorkerCfg, WorkerControl};
-use barrage_core::{rate_at, BarrageError, Phase, PhaseKind, ShutdownToken};
-use barrage_metrics::{
-    aggregator::merge, build_json_report, CheckMeta, CoreSnapshot, JsonReport, ReportInputs,
-    ScenarioMeta, TerminalReporter,
-};
+use crate::runtime::{WorkerCfg, WorkerControl, run_worker};
+use barrage_core::{BarrageError, Phase, PhaseKind, ShutdownToken, rate_at};
 use barrage_http::PoolCfg;
+use barrage_metrics::{
+    CheckMeta, CoreSnapshot, JsonReport, ReportInputs, ScenarioMeta, TerminalReporter,
+    aggregator::merge, build_json_report,
+};
 use barrage_scenario::{ArrivalMode, ScenarioPlan, ScenarioSource, VUserCount, WorkerCount};
-use crossbeam_channel::{bounded, unbounded, Sender};
+use crossbeam_channel::{Sender, bounded, unbounded};
 use std::collections::HashMap;
 use std::io::Write as _;
 use std::path::PathBuf;

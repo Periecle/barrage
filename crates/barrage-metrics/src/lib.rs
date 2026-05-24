@@ -5,11 +5,11 @@ pub mod encoding;
 pub mod histogram;
 pub mod output;
 
-pub use aggregator::{merge, AggregateSnapshot};
-pub use encoding::{decode, encode, EncodingError, ENCODING_TAG};
-pub use histogram::{new_histogram, CoreMetrics, CoreSnapshot, PhaseScenarioKey};
+pub use aggregator::{AggregateSnapshot, merge};
+pub use encoding::{ENCODING_TAG, EncodingError, decode, encode};
+pub use histogram::{CoreMetrics, CoreSnapshot, PhaseScenarioKey, new_histogram};
 pub use output::json::{
-    build as build_json_report, CheckMeta, JsonReport, ReportInputs, ScenarioMeta,
-    JSON_SCHEMA_VERSION,
+    CheckMeta, JSON_SCHEMA_VERSION, JsonReport, ReportInputs, ScenarioMeta,
+    build as build_json_report,
 };
 pub use output::terminal::TerminalReporter;
