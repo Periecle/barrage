@@ -1,0 +1,3 @@
+## 2024-05-24 - Elimination of hot-path eager allocations for headers
+**Learning:** Eager parsing of HTTP headers into a full `headers_lower` data structure (`Vec<(String, String)>`) results in unnecessary heap allocations per response for checking logic. Also, using `.to_ascii_lowercase().contains("value")` creates hidden String allocations on hot paths.
+**Action:** Instead of eagerly allocating `headers_lower`, iterate directly through the raw byte arrays when verifying HTTP headers using slice windows `.windows(len).any(|w| w.eq_ignore_ascii_case("expected"))` and `n.len() == name.len() && n.eq_ignore_ascii_case(name)`. This enables zero-copy validation and ensures we don't allocate during header checking.
