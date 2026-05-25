@@ -7,4 +7,4 @@
 pub(crate) mod vuser;
 pub(crate) mod worker;
 
-pub(crate) use worker::{run_worker, WorkerCfg, WorkerControl};
+pub(crate) use worker::{WorkerCfg, WorkerControl, run_worker};

@@ -3,8 +3,8 @@
 //! The orchestrator (main thread) triggers it on Ctrl-C / SIGTERM. WorkerCores
 //! poll `is_triggered` between iterations.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 #[derive(Clone, Debug, Default)]
 pub struct ShutdownToken {
