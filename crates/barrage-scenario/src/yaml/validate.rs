@@ -3,7 +3,7 @@
 use crate::check::{Check, CheckId, CheckKind, CheckOp, CheckValue};
 use crate::plan::{
     ArrivalMode, HttpDefaults, HttpMethod, HttpVersion, LoadProfile, OutputCfg, ScenarioPlan,
-    ScenarioSource, Stage, StageKind, VUserCount, WorkerCount, YamlPlan, YamlScenario,
+    Stage, StageKind, VUserCount, WorkerCount, YamlPlan, YamlScenario,
 };
 use crate::weighted_alias::WeightedAlias;
 use crate::yaml::schema::{
@@ -41,7 +41,7 @@ pub fn validate(cfg: YamlConfig) -> Result<ScenarioPlan, BarrageError> {
         other => {
             return Err(BarrageError::Config(format!(
                 "unknown arrival_mode `{other}` (expected constant | closed)"
-            )))
+            )));
         }
     };
 
@@ -68,7 +68,7 @@ pub fn validate(cfg: YamlConfig) -> Result<ScenarioPlan, BarrageError> {
                 return Err(BarrageError::Config(format!(
                     "stage {i} `{}`: closed arrival_mode forbids rps / from_rps / to_rps",
                     s.name
-                )))
+                )));
             }
             (ArrivalMode::Closed, None, None, None) => StageKind::Constant { rps: 0.0 },
             (ArrivalMode::Constant, Some(rps), None, None) => {
@@ -97,7 +97,7 @@ pub fn validate(cfg: YamlConfig) -> Result<ScenarioPlan, BarrageError> {
                 return Err(BarrageError::Config(format!(
                     "stage `{}`: under arrival_mode=constant, set either `rps` or both `from_rps`+`to_rps`",
                     s.name
-                )))
+                )));
             }
         };
         stages.push(Stage {
@@ -187,7 +187,7 @@ pub fn validate(cfg: YamlConfig) -> Result<ScenarioPlan, BarrageError> {
         target,
         defaults,
         load,
-        source: ScenarioSource::Yaml(yaml_plan),
+        source: crate::ScenarioSource::Yaml(yaml_plan),
         seed,
         output,
     })
@@ -201,7 +201,7 @@ fn parse_defaults(http: &crate::yaml::schema::YamlHttp) -> Result<HttpDefaults, 
         other => {
             return Err(BarrageError::Config(format!(
                 "defaults.http.version `{other}` unsupported (expected 1.1 | 2 | auto)"
-            )))
+            )));
         }
     };
     Ok(HttpDefaults {
@@ -273,7 +273,7 @@ fn parse_scenario(i: usize, s: &YamlScenarioRaw) -> Result<YamlScenario, Barrage
             other => {
                 return Err(BarrageError::Config(format!(
                     "body kind `{other}` unsupported (use `inline` or `file`)"
-                )))
+                )));
             }
         },
     };
@@ -329,7 +329,7 @@ fn parse_check(j: usize, c: &YamlCheck) -> Result<Check, BarrageError> {
         other => {
             return Err(BarrageError::Config(format!(
                 "check {j}: unknown kind `{other}`"
-            )))
+            )));
         }
     };
     let label = match &kind {
@@ -412,7 +412,7 @@ fn yaml_value_to_check(v: &serde_yaml::Value) -> Result<CheckValue, BarrageError
 
 #[cfg(test)]
 mod tests {
-    use super::{validate, ArrivalMode};
+    use super::{ArrivalMode, validate};
     use crate::yaml::schema::{
         AutoOrU32, YamlConfig, YamlDefaults, YamlLoad, YamlOutput, YamlScenario, YamlStage,
     };
@@ -516,7 +516,7 @@ mod tests {
         let mut c = minimal_cfg();
         c.load.stages[0].duration = "1h30m".into();
         let plan = validate(c).unwrap();
-        assert_eq!(plan.load.stages[0].duration, Duration::from_secs(5400));
+        assert_eq!(plan.load.stages[0].duration, Duration::from_mins(90));
     }
 
     #[test]
@@ -524,7 +524,7 @@ mod tests {
         let mut c = minimal_cfg();
         c.scenarios[0].weight = 42;
         let plan = validate(c).unwrap();
-        let ScenarioSource::Yaml(yaml) = &plan.source;
+        let crate::ScenarioSource::Yaml(yaml) = &plan.source;
         assert_eq!(yaml.scenarios[0].weight, 42);
     }
 

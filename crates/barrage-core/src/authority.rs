@@ -50,7 +50,7 @@ impl Authority {
             other => {
                 return Err(BarrageError::Authority(format!(
                     "unsupported scheme `{other}` (only http/https)"
-                )))
+                )));
             }
         };
         let host = url

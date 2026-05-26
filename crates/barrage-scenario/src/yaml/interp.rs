@@ -30,7 +30,7 @@ pub fn interp(s: &str, env: &dyn EnvSource) -> Result<String, BarrageError> {
                 None => {
                     return Err(BarrageError::Config(format!(
                         "unterminated `${{` at byte {i}"
-                    )))
+                    )));
                 }
             };
             let inner = &s[i + 2..close];

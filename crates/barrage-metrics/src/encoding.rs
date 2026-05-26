@@ -3,9 +3,9 @@
 //! Round-trippable for offline analysis with HdrHistogram tooling that
 //! understands the V2 format.
 
-use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
-use hdrhistogram::serialization::{Deserializer, Serializer, V2Serializer};
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use hdrhistogram::Histogram;
+use hdrhistogram::serialization::{Deserializer, Serializer, V2Serializer};
 use thiserror::Error;
 
 #[derive(Debug, Error)]

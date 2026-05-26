@@ -20,7 +20,7 @@ impl Default for PoolCfg {
     fn default() -> Self {
         Self {
             max_idle_per_authority: 16,
-            idle_timeout: Duration::from_secs(60),
+            idle_timeout: Duration::from_mins(1),
         }
     }
 }
